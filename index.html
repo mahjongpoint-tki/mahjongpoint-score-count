@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -68,42 +69,96 @@
             </div>
 
             <!-- Tombol Aksi Cepat Header -->
-            <div class="flex items-center gap-2">
-                <button onclick="copySummaryToClipboard()" class="px-3 py-2 rounded-xl bg-emeraldLight hover:bg-bronzeGold hover:text-emeraldDark text-white border border-bronzeGold/50 text-xs sm:text-sm font-semibold transition flex items-center gap-2 shadow">
+            <div class="flex flex-wrap items-center gap-2">
+                <button id="btnBackToLobby" onclick="backToLobby()" class="hidden px-3 py-2 rounded-xl bg-emeraldDark hover:bg-emeraldLight text-bronzeLight hover:text-white border border-bronzeGold/50 text-xs sm:text-sm font-semibold transition flex items-center gap-2 shadow">
+                    <i class="fa-solid fa-table-cells-large"></i>
+                    <span>Pilih Meja</span>
+                </button>
+                <button id="btnShareHeader" onclick="copySummaryToClipboard()" class="hidden px-3 py-2 rounded-xl bg-emeraldLight hover:bg-bronzeGold hover:text-emeraldDark text-white border border-bronzeGold/50 text-xs sm:text-sm font-semibold transition flex items-center gap-2 shadow">
                     <i class="fa-solid fa-share-nodes"></i>
                     <span class="hidden sm:inline">Salin Hasil (WA)</span>
                 </button>
-                <button onclick="openResetConfirmModal()" class="px-3 py-2 rounded-xl bg-pinRed/90 hover:bg-pinRed text-white text-xs sm:text-sm font-semibold transition flex items-center gap-2 shadow">
-                    <i class="fa-solid fa-rotate-right"></i>
-                    <span>Reset Meja</span>
+                <button id="btnEndSessionHeader" onclick="openEndSessionModal()" class="hidden px-3 py-2 rounded-xl bg-pinRed/90 hover:bg-pinRed text-white text-xs sm:text-sm font-semibold transition flex items-center gap-2 shadow">
+                    <i class="fa-solid fa-power-off"></i>
+                    <span>End Session</span>
                 </button>
-            </div>
-        </div>
-
-        <!-- ================================================================= -->
-        <!-- NAVIGASI PILIHAN MEJA 1 - 8                                       -->
-        <!-- ================================================================= -->
-        <div class="bg-emeraldDark/90 border-t border-bronzeGold/30">
-            <div class="max-w-6xl mx-auto px-4 py-2.5">
-                <div class="flex items-center justify-between mb-1.5">
-                    <span class="text-[11px] uppercase tracking-wider font-semibold text-bronzeLight flex items-center gap-1.5">
-                        <i class="fa-solid fa-table-cells-large text-pinRed"></i> Pilih Nomor Meja (1 – 8)
-                    </span>
-                    <span id="activeTableIndicator" class="text-xs font-bold text-white bg-emeraldMain px-2.5 py-0.5 rounded-full border border-bronzeGold/40">
-                        Aktif: Meja 1
-                    </span>
-                </div>
-                <div id="tableTabsContainer" class="grid grid-cols-4 sm:grid-cols-8 gap-2">
-                    <!-- Tab Meja 1 - 8 di-render oleh JavaScript -->
-                </div>
             </div>
         </div>
     </header>
 
     <!-- ===================================================================== -->
-    <!-- KONTEN UTAMA                                                          -->
+    <!-- HALAMAN 1: LOBBY PILIH MEJA (MEJA 1 - 8)                              -->
     <!-- ===================================================================== -->
-    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-5 space-y-6">
+    <section id="lobbyView" class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 space-y-6">
+        <div class="bg-emeraldMain/90 border border-bronzeGold/50 rounded-2xl p-5 shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <span class="text-xs font-bold uppercase tracking-widest text-bronzeLight">Halaman 1 • Lobby Meja</span>
+                <h2 class="font-serifLogo text-xl sm:text-2xl font-bold text-white mt-0.5">Pilih Nomor Meja (1 – 8)</h2>
+                <p class="text-xs sm:text-sm text-slate-300 mt-1">
+                    Klik meja <strong>Kosong</strong> untuk otomatis menjadi <strong>Host</strong> dan mendapatkan Token Sesi. Klik meja <strong>Sedang Main</strong> untuk masuk sebagai <strong>Spectator</strong> atau masukkan <strong>Token Sesi</strong>.
+                </p>
+            </div>
+            <div class="flex items-center gap-3 text-xs bg-emeraldDark/80 px-4 py-3 rounded-xl border border-bronzeGold/30 self-start sm:self-auto">
+                <div class="flex items-center gap-1.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                    <span class="text-slate-200 font-semibold">Kosong</span>
+                </div>
+                <span class="text-bronzeGold/40">|</span>
+                <div class="flex items-center gap-1.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-pinRed animate-pulse"></span>
+                    <span class="text-slate-200 font-semibold">Sedang Main</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="lobbyTablesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- 8 Kartu Meja di-render oleh JavaScript -->
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- HALAMAN 2: POINT COUNTER MEJA AKTIF                                   -->
+    <!-- ===================================================================== -->
+    <main id="counterView" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 py-5 space-y-6">
+
+        <!-- BANNER STATUS MEJA, PERAN (HOST / EDITOR / SPECTATOR) & TOKEN -->
+        <section id="sessionControlBar" class="bg-emeraldMain border-2 border-bronzeGold/60 rounded-2xl p-4 shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-3">
+                <span id="counterTableBadge" class="px-3.5 py-1.5 rounded-xl bg-bronzeGold text-emeraldDark font-serifLogo font-extrabold text-base shadow">
+                    MEJA 1
+                </span>
+                <span id="roleBadge" class="px-3 py-1.5 rounded-xl text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5 border">
+                    <!-- Diisi via JS -->
+                </span>
+                <div id="tokenInfoBox" class="hidden flex items-center gap-2 bg-emeraldDark px-3 py-1.5 rounded-xl border border-bronzeGold/40">
+                    <span class="text-[11px] uppercase tracking-wider text-bronzeLight">Token Sesi:</span>
+                    <code id="displaySessionToken" class="font-mono font-extrabold text-sm text-white tracking-widest">------</code>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 w-full md:w-auto justify-end">
+                <button id="btnCopyTokenCode" onclick="copySessionTokenCode()" class="hidden flex-1 sm:flex-initial px-3 py-2 rounded-xl bg-emeraldDark hover:bg-emeraldLight text-bronzeLight hover:text-white border border-bronzeGold/40 text-xs font-bold transition flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-key"></i>
+                    <span>Salin Kode</span>
+                </button>
+                <button id="btnCopyTokenLink" onclick="copySessionInviteLink()" class="hidden flex-1 sm:flex-initial px-3 py-2 rounded-xl bg-bronzeGold hover:bg-bronzeLight text-emeraldDark text-xs font-extrabold transition flex items-center justify-center gap-1.5 shadow">
+                    <i class="fa-solid fa-link"></i>
+                    <span>Salin Link Token</span>
+                </button>
+                <button id="btnUnlockFromSpectator" onclick="openJoinModal(activeTableId)" class="hidden w-full sm:w-auto px-4 py-2 rounded-xl bg-bronzeGold hover:bg-bronzeLight text-emeraldDark text-xs font-extrabold transition flex items-center justify-center gap-1.5 shadow">
+                    <i class="fa-solid fa-unlock-keyhole"></i>
+                    <span>Masukkan Token Sesi untuk Input Skor</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- BANNER INFO SPECTATOR MODE -->
+        <div id="spectatorNoticeBanner" class="hidden bg-amber-950/70 border border-amber-400/50 text-amber-200 px-4 py-3 rounded-2xl text-xs sm:text-sm flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+                <i class="fa-solid fa-eye text-amber-400 text-base"></i>
+                <span>Anda berada dalam <strong>Spectator Mode (Lihat Saja)</strong>. Skor dan riwayat tetap ter-update secara live, namun perubahan data dikunci.</span>
+            </div>
+        </div>
 
         <!-- 1. DAFTAR PEMAIN (4 KARTU PEMAIN DI POSISI TERATAS) -->
         <section aria-label="Daftar Pemain">
@@ -112,7 +167,7 @@
                     <i class="fa-solid fa-users text-pinRed"></i>
                     <span>Daftar Pemain & Skor (<span id="playersSectionTableTitle">Meja 1</span>)</span>
                 </h2>
-                <span class="text-[11px] text-bronzeLight/75 hidden sm:inline">
+                <span id="editNameHint" class="text-[11px] text-bronzeLight/75 hidden sm:inline">
                     <i class="fa-solid fa-pen-to-square mr-1"></i>Klik nama untuk mengubah
                 </span>
             </div>
@@ -135,19 +190,19 @@
                     </div>
                 </div>
 
-                <button onclick="rotateWinds()" class="px-3.5 py-2.5 rounded-xl bg-emeraldLight hover:bg-bronzeGold hover:text-emeraldDark text-white border border-bronzeGold/40 text-xs sm:text-sm font-semibold transition flex items-center gap-2 shadow" title="Geser Posisi Dealer / Angin Pemain">
+                <button id="btnRotateWinds" onclick="rotateWinds()" class="px-3.5 py-2.5 rounded-xl bg-emeraldLight hover:bg-bronzeGold hover:text-emeraldDark text-white border border-bronzeGold/40 text-xs sm:text-sm font-semibold transition flex items-center gap-2 shadow" title="Geser Posisi Dealer / Angin Pemain">
                     <i class="fa-solid fa-arrows-rotate"></i>
                     <span>Putar Angin</span>
                 </button>
             </div>
 
             <!-- Tombol Catat Skor & Pembayaran Instan Kong -->
-            <div class="flex flex-wrap items-center justify-center sm:justify-end gap-2.5 w-full lg:w-auto">
-                <button onclick="openScoreModal()" class="flex-1 sm:flex-initial px-5 py-3 rounded-xl bg-pinRed hover:bg-pinRedHover text-white font-bold text-sm sm:text-base shadow-lg shadow-pinRed/30 transition transform active:scale-95 flex items-center justify-center gap-2">
+            <div id="actionButtonsGroup" class="flex flex-wrap items-center justify-center sm:justify-end gap-2.5 w-full lg:w-auto">
+                <button id="btnOpenScoreModal" onclick="openScoreModal()" class="flex-1 sm:flex-initial px-5 py-3 rounded-xl bg-pinRed hover:bg-pinRedHover text-white font-bold text-sm sm:text-base shadow-lg shadow-pinRed/30 transition transform active:scale-95 flex items-center justify-center gap-2">
                     <i class="fa-solid fa-plus-circle text-lg"></i>
                     <span>Catat Skor Ronde</span>
                 </button>
-                <button onclick="openKongModal()" class="flex-1 sm:flex-initial px-4 py-3 rounded-xl bg-bronzeGold hover:bg-bronzeLight text-emeraldDark font-extrabold text-sm sm:text-base shadow-lg shadow-bronzeGold/20 transition transform active:scale-95 flex items-center justify-center gap-2">
+                <button id="btnOpenKongModal" onclick="openKongModal()" class="flex-1 sm:flex-initial px-4 py-3 rounded-xl bg-bronzeGold hover:bg-bronzeLight text-emeraldDark font-extrabold text-sm sm:text-base shadow-lg shadow-bronzeGold/20 transition transform active:scale-95 flex items-center justify-center gap-2">
                     <i class="fa-solid fa-layer-group text-base"></i>
                     <span>Pembayaran Instan Kong</span>
                 </button>
@@ -193,6 +248,65 @@
             </div>
         </section>
     </main>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL PILIH AKSES MEJA SEDANG MAIN (SPECTATOR VS TOKEN SESI)          -->
+    <!-- ===================================================================== -->
+    <div id="joinTableModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-emeraldMain border-2 border-bronzeGold rounded-2xl max-w-md w-full shadow-2xl overflow-hidden">
+            <div class="px-5 py-4 bg-emeraldDark border-b border-bronzeGold/40 flex items-center justify-between">
+                <h3 class="font-bold text-lg text-white flex items-center gap-2">
+                    <i class="fa-solid fa-lock text-bronzeGold"></i>
+                    <span>Meja <span id="joinModalTableNum">1</span> Sedang Main</span>
+                </h3>
+                <button onclick="closeModal('joinTableModal')" class="w-8 h-8 rounded-lg bg-emeraldMain hover:bg-pinRed text-white flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-5 space-y-4">
+                <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                    Sesi di <strong>Meja <span id="joinModalTableNumBody">1</span></strong> sudah dimulai oleh Host. Pilih mode masuk yang Anda inginkan:
+                </p>
+
+                <!-- Opsi 1: Spectator Mode -->
+                <button type="button" onclick="enterAsSpectator()" class="w-full p-3.5 rounded-xl bg-emeraldDark hover:bg-emeraldLight border border-bronzeGold/50 text-left transition flex items-center justify-between group">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-bronzeGold/20 text-bronzeLight flex items-center justify-center text-lg">
+                            <i class="fa-solid fa-eye"></i>
+                        </div>
+                        <div>
+                            <div class="font-bold text-sm text-white">Spectator Mode (Lihat Saja)</div>
+                            <div class="text-[11px] text-slate-300">Pantau skor & riwayat secara live tanpa hak ubah</div>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-arrow-right text-bronzeLight group-hover:translate-x-1 transition"></i>
+                </button>
+
+                <div class="relative flex items-center py-1">
+                    <div class="flex-grow border-t border-bronzeGold/30"></div>
+                    <span class="flex-shrink mx-3 text-[11px] uppercase tracking-wider text-bronzeLight/80 font-semibold">Atau Input Skor</span>
+                    <div class="flex-grow border-t border-bronzeGold/30"></div>
+                </div>
+
+                <!-- Opsi 2: Masukkan Token Sesi -->
+                <div class="bg-emeraldDark/80 p-3.5 rounded-xl border border-bronzeGold/40 space-y-2.5">
+                    <label for="joinTokenInput" class="block text-xs font-bold uppercase tracking-wider text-bronzeLight">
+                        Masukkan Token Sesi dari Host
+                    </label>
+                    <div class="flex gap-2">
+                        <input type="text" id="joinTokenInput" placeholder="Contoh: A7K9P2" maxlength="12" onkeydown="if(event.key==='Enter') submitJoinToken()" class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-emeraldMain border border-bronzeGold/50 text-white font-mono font-bold uppercase tracking-widest text-sm focus:outline-none focus:border-bronzeGold">
+                        <button type="button" onclick="submitJoinToken()" class="px-4 py-2.5 rounded-xl bg-bronzeGold hover:bg-bronzeLight text-emeraldDark font-extrabold text-xs sm:text-sm transition shadow">
+                            Masuk
+                        </button>
+                    </div>
+                    <p id="joinTokenError" class="hidden text-xs text-pinRed font-semibold">
+                        Token tidak cocok dengan sesi aktif di meja ini.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- ===================================================================== -->
     <!-- MODAL 1: CATAT SKOR RONDE (ZIMO / RON)                                -->
@@ -285,7 +399,7 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- MODAL 2: PEMBAYARAN INSTAN KONG                                       -->
+    <!-- MODAL 2: PEMBAYARAN INSTAN KONG (3 OPSI + INPUT POIN DASAR)           -->
     <!-- ===================================================================== -->
     <div id="kongModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-emeraldMain border-2 border-bronzeGold rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden my-auto">
@@ -299,56 +413,66 @@
             </div>
 
             <div class="p-5 space-y-4">
-                <!-- Pilih Pemain yang Melakukan Kong -->
+                <!-- Pilih Pemain yang Deklarasi Kong -->
                 <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-bronzeLight mb-1.5">Pemain yang Kong</label>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-bronzeLight mb-1.5">Pemain yang Deklarasi Kong</label>
                     <div id="kongPlayerGrid" class="grid grid-cols-2 gap-2">
                         <!-- Diisi via JS -->
                     </div>
                 </div>
 
-                <!-- Pilih Jenis Kong -->
+                <!-- Pilih 3 Jenis Kong -->
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-wider text-bronzeLight mb-1.5">Jenis Kong</label>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        <button type="button" id="btnKong_KONG" onclick="setKongType('KONG')" class="p-2.5 rounded-xl text-left border-2 transition">
-                            <div class="font-bold text-sm">Kong</div>
-                            <div class="text-[11px] opacity-80">1 poin masing-masing pemain</div>
-                        </button>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                         <button type="button" id="btnKong_AN_KONG" onclick="setKongType('AN_KONG')" class="p-2.5 rounded-xl text-left border-2 transition">
-                            <div class="font-bold text-sm">An Kong</div>
-                            <div class="text-[11px] opacity-80">2 poin masing-masing pemain</div>
-                        </button>
-                        <button type="button" id="btnKong_KONG_ZHONG" onclick="setKongType('KONG_ZHONG')" class="p-2.5 rounded-xl text-left border-2 transition">
-                            <div class="font-bold text-sm">Kong 中</div>
-                            <div class="text-[11px] opacity-80">2 poin masing-masing pemain</div>
-                        </button>
-                        <button type="button" id="btnKong_AN_KONG_ZHONG" onclick="setKongType('AN_KONG_ZHONG')" class="p-2.5 rounded-xl text-left border-2 transition">
-                            <div class="font-bold text-sm">An Kong 中</div>
-                            <div class="text-[11px] opacity-80">4 poin masing-masing pemain</div>
+                            <div class="font-bold text-xs sm:text-sm">An Kong</div>
+                            <div class="text-[11px] opacity-85 mt-0.5">Deklarasi: Poin ×8</div>
                         </button>
                         <button type="button" id="btnKong_KONG_BUANGAN" onclick="setKongType('KONG_BUANGAN')" class="p-2.5 rounded-xl text-left border-2 transition">
-                            <div class="font-bold text-sm">Kong Buangan</div>
-                            <div class="text-[11px] opacity-80">2 poin dari yang buang, pemain lainnya 1 poin</div>
+                            <div class="font-bold text-xs sm:text-sm">Kong Buangan</div>
+                            <div class="text-[11px] opacity-85 mt-0.5">×6 • Buang 0 • Lain ×1</div>
                         </button>
-                        <button type="button" id="btnKong_KONG_BUANGAN_ZHONG" onclick="setKongType('KONG_BUANGAN_ZHONG')" class="p-2.5 rounded-xl text-left border-2 transition">
-                            <div class="font-bold text-sm">Kong Buangan 中</div>
-                            <div class="text-[11px] opacity-80">4 poin dari yang buang, pemain lainnya 2 poin</div>
+                        <button type="button" id="btnKong_KONG_TAMBAHAN" onclick="setKongType('KONG_TAMBAHAN')" class="p-2.5 rounded-xl text-left border-2 transition">
+                            <div class="font-bold text-xs sm:text-sm">Kong Tambahan</div>
+                            <div class="text-[11px] opacity-85 mt-0.5">Deklarasi: Poin ×4</div>
                         </button>
                     </div>
                 </div>
 
-                <!-- Pilihan Buangan dari Pemain Berapa (Muncul saat Kong Buangan / Kong Buangan 中) -->
+                <!-- Pilih Pembuang Kartu (Khusus Kong Buangan) -->
                 <div id="kongDiscarderSection" class="hidden">
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-pinRed mb-1.5">Buangan dari Pemain</label>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-pinRed mb-1.5">Pemain yang Membuang Kartu (0 Poin)</label>
                     <div id="kongDiscarderGrid" class="grid grid-cols-3 gap-2">
                         <!-- Diisi via JS -->
                     </div>
                 </div>
 
-                <!-- Preview Pembayaran Kong -->
+                <!-- Input Nilai Poin Dasar Kong dengan Tombol Stepper Minus & Plus -->
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label for="kongBasePointsInput" class="text-xs font-semibold uppercase tracking-wider text-bronzeLight">Nilai Poin Dasar</label>
+                        <div class="flex gap-1.5">
+                            <button type="button" onclick="setQuickKongPoints(1)" class="px-2 py-0.5 text-xs rounded bg-emeraldDark hover:bg-bronzeGold hover:text-emeraldDark border border-bronzeGold/40 font-semibold transition">+1</button>
+                            <button type="button" onclick="setQuickKongPoints(2)" class="px-2 py-0.5 text-xs rounded bg-emeraldDark hover:bg-bronzeGold hover:text-emeraldDark border border-bronzeGold/40 font-semibold transition">+2</button>
+                            <button type="button" onclick="setQuickKongPoints(4)" class="px-2 py-0.5 text-xs rounded bg-emeraldDark hover:bg-bronzeGold hover:text-emeraldDark border border-bronzeGold/40 font-semibold transition">+4</button>
+                            <button type="button" onclick="setQuickKongPoints(8)" class="px-2 py-0.5 text-xs rounded bg-emeraldDark hover:bg-bronzeGold hover:text-emeraldDark border border-bronzeGold/40 font-semibold transition">+8</button>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="adjustKongBasePoints(-1)" aria-label="Kurangi poin dasar Kong" class="w-12 h-12 rounded-xl bg-emeraldDark hover:bg-pinRed active:scale-95 text-white border border-bronzeGold/50 font-extrabold text-xl flex items-center justify-center transition shadow">
+                            <i class="fa-solid fa-minus"></i>
+                        </button>
+                        <input type="number" id="kongBasePointsInput" value="1" min="1" step="1" oninput="updateKongPreview()" class="flex-1 min-w-0 h-12 px-4 rounded-xl bg-emeraldDark border border-bronzeGold/50 text-white font-bold text-xl text-center focus:outline-none focus:border-bronzeGold">
+                        <button type="button" onclick="adjustKongBasePoints(1)" aria-label="Tambah poin dasar Kong" class="w-12 h-12 rounded-xl bg-emeraldDark hover:bg-bronzeGold hover:text-emeraldDark active:scale-95 text-white border border-bronzeGold/50 font-extrabold text-xl flex items-center justify-center transition shadow">
+                            <i class="fa-solid fa-plus"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Preview Kalkulasi Poin Kong -->
                 <div class="bg-emeraldDark rounded-xl p-3 border border-bronzeGold/40">
-                    <p class="text-[11px] uppercase tracking-wider text-bronzeLight mb-2 font-semibold">Simulasi Pembayaran Kong:</p>
+                    <p class="text-[11px] uppercase tracking-wider text-bronzeLight mb-2 font-semibold">Simulasi Poin Kong:</p>
                     <div id="kongPreviewList" class="grid grid-cols-2 gap-2 text-xs">
                         <!-- Diisi via JS -->
                     </div>
@@ -357,26 +481,28 @@
 
             <div class="px-5 py-3.5 bg-emeraldDark border-t border-bronzeGold/40 flex justify-end gap-2.5">
                 <button onclick="closeModal('kongModal')" class="px-4 py-2 rounded-xl bg-emeraldMain hover:bg-emeraldLight text-slate-200 text-sm font-semibold transition">Batal</button>
-                <button onclick="submitKongPayment()" class="px-5 py-2 rounded-xl bg-bronzeGold hover:bg-bronzeLight text-emeraldDark text-sm font-extrabold shadow-lg transition">Bayar Kong</button>
+                <button onclick="submitKongPayment()" class="px-5 py-2 rounded-xl bg-bronzeGold hover:bg-bronzeLight text-emeraldDark text-sm font-extrabold shadow-lg transition">Catat Poin Kong</button>
             </div>
         </div>
     </div>
 
     <!-- ===================================================================== -->
-    <!-- MODAL 3: KONFIRMASI RESET MEJA                                        -->
+    <!-- MODAL 3: KONFIRMASI END SESSION (KHUSUS HOST)                        -->
     <!-- ===================================================================== -->
-    <div id="resetConfirmModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="endSessionModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-emeraldMain border-2 border-pinRed rounded-2xl max-w-sm w-full shadow-2xl p-5 text-center space-y-4">
             <div class="w-12 h-12 rounded-full bg-pinRed/20 text-pinRed mx-auto flex items-center justify-center text-2xl">
-                <i class="fa-solid fa-triangle-exclamation"></i>
+                <i class="fa-solid fa-power-off"></i>
             </div>
             <div>
-                <h3 class="font-bold text-lg text-white">Reset Skor Meja <span id="resetModalTableNum">1</span>?</h3>
-                <p class="text-xs text-slate-300 mt-1">Semua skor dan riwayat ronde pada meja ini akan dikembalikan ke 0. Nama pemain tetap tersimpan.</p>
+                <h3 class="font-bold text-lg text-white">End Session Meja <span id="endSessionModalTableNum">1</span>?</h3>
+                <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">
+                    Sesi akan ditutup, seluruh skor & riwayat di-reset ke 0, meja kembali ke status <strong>Kosong</strong>, dan token lama langsung hangus diganti token baru.
+                </p>
             </div>
             <div class="flex gap-2.5 justify-center pt-2">
-                <button onclick="closeModal('resetConfirmModal')" class="flex-1 py-2.5 rounded-xl bg-emeraldDark hover:bg-emeraldLight text-white text-sm font-semibold transition">Batal</button>
-                <button onclick="confirmResetTable()" class="flex-1 py-2.5 rounded-xl bg-pinRed hover:bg-pinRedHover text-white text-sm font-bold transition">Ya, Reset</button>
+                <button onclick="closeModal('endSessionModal')" class="flex-1 py-2.5 rounded-xl bg-emeraldDark hover:bg-emeraldLight text-white text-sm font-semibold transition">Batal</button>
+                <button onclick="confirmEndSession()" class="flex-1 py-2.5 rounded-xl bg-pinRed hover:bg-pinRedHover text-white text-sm font-bold transition">End Session</button>
             </div>
         </div>
     </div>
@@ -445,14 +571,63 @@
         ];
 
         let activeTableId = 1;
+        let currentView = 'lobby'; // 'lobby' | 'counter'
+        let pendingJoinTableId = null;
         let tablesData = {};
         let db = null;
         let auth = null;
         let currentUser = null;
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const appId = 'mahjong-point-counter';
 
-        function createDefaultTableData() {
+        // Identitas perangkat lokal & penyimpanan token sesi per meja
+        const DEVICE_ID_KEY = 'mahjong_point_device_id';
+        const SAVED_TOKENS_KEY = 'mahjong_point_table_tokens';
+
+        function getDeviceId() {
+            let id = sessionStorage.getItem(DEVICE_ID_KEY);
+            if (!id) {
+                id = 'dev_' + Math.random().toString(36).substring(2, 10) + Date.now().toString(36);
+                sessionStorage.setItem(DEVICE_ID_KEY, id);
+            }
+            return id;
+        }
+
+        function getSavedTokens() {
+            try {
+                return JSON.parse(sessionStorage.getItem(SAVED_TOKENS_KEY) || '{}');
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function saveLocalTableToken(tableNum, token) {
+            const tokens = getSavedTokens();
+            if (token) {
+                tokens[tableNum] = token;
+            } else {
+                delete tokens[tableNum];
+            }
+            sessionStorage.setItem(SAVED_TOKENS_KEY, JSON.stringify(tokens));
+        }
+
+        function getLocalTableToken(tableNum) {
+            return getSavedTokens()[tableNum] || '';
+        }
+
+        function generateSessionToken(tableNum) {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let rand = '';
+            for (let i = 0; i < 5; i++) {
+                rand += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return `M${tableNum}-${rand}`;
+        }
+
+        function createDefaultTableData(tableNum = 1) {
             return {
+                sessionActive: false,
+                sessionToken: generateSessionToken(tableNum),
+                hostDeviceId: '',
                 prevailingWindIdx: 0,
                 handNumber: 1,
                 players: [
@@ -466,7 +641,27 @@
         }
 
         for (let i = 1; i <= 8; i++) {
-            tablesData[i] = createDefaultTableData();
+            tablesData[i] = createDefaultTableData(i);
+        }
+
+        // Cek hak akses perangkat saat ini pada meja tertentu
+        function getTableAccessRole(tableNum) {
+            const table = tablesData[tableNum];
+            if (!table || !table.sessionActive) return 'none';
+            const localToken = getLocalTableToken(tableNum);
+            if (localToken && localToken === table.sessionToken) {
+                return table.hostDeviceId === getDeviceId() ? 'host' : 'editor';
+            }
+            return 'spectator';
+        }
+
+        function canEditCurrentTable() {
+            const role = getTableAccessRole(activeTableId);
+            return role === 'host' || role === 'editor';
+        }
+
+        function isCurrentHost() {
+            return getTableAccessRole(activeTableId) === 'host';
         }
 
         // State sementara untuk Modal Input Skor
@@ -479,17 +674,14 @@
         // State sementara untuk Modal Pembayaran Instan Kong
         let kongState = {
             kongPlayerIdx: 0,
-            kongType: 'KONG',
+            kongType: 'AN_KONG',
             discarderIdx: 1
         };
 
         const KONG_RULES = {
-            KONG: { label: 'Kong', badge: 'KONG', otherPay: 1, discarderPay: 1, isDiscard: false },
-            AN_KONG: { label: 'An Kong', badge: 'AN KONG', otherPay: 2, discarderPay: 2, isDiscard: false },
-            KONG_ZHONG: { label: 'Kong 中', badge: 'KONG 中', otherPay: 2, discarderPay: 2, isDiscard: false },
-            AN_KONG_ZHONG: { label: 'An Kong 中', badge: 'AN KONG 中', otherPay: 4, discarderPay: 4, isDiscard: false },
-            KONG_BUANGAN: { label: 'Kong Buangan', badge: 'KONG BUANGAN', otherPay: 1, discarderPay: 2, isDiscard: true },
-            KONG_BUANGAN_ZHONG: { label: 'Kong Buangan 中', badge: 'KONG BUANGAN 中', otherPay: 2, discarderPay: 4, isDiscard: true }
+            AN_KONG: { label: 'An Kong', badge: 'AN KONG', isDiscard: false },
+            KONG_BUANGAN: { label: 'Kong Buangan', badge: 'KONG BUANGAN', isDiscard: true },
+            KONG_TAMBAHAN: { label: 'Kong Tambahan', badge: 'KONG TAMBAHAN', isDiscard: false }
         };
 
         function updateSyncStatus(state, text) {
@@ -517,12 +709,12 @@
                     messagingSenderId: "636362470146",
                     appId: "1:636362470146:web:d0db955434b2b4236c881b",
                     measurementId: "G-CM5QE9ZFWB"
-            };
+                };
 
                 const app = initializeApp(firebaseConfig);
                 auth = getAuth(app);
                 db = getFirestore(app);
-                
+
                 if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
                     await signInWithCustomToken(auth, __initial_auth_token);
                 } else {
@@ -542,15 +734,20 @@
                         const tableNum = parseInt(docSnap.id.replace('table_', ''), 10);
                         if (tableNum >= 1 && tableNum <= 8) {
                             const data = docSnap.data();
+                            const fallback = createDefaultTableData(tableNum);
                             tablesData[tableNum] = {
+                                sessionActive: Boolean(data.sessionActive),
+                                sessionToken: typeof data.sessionToken === 'string' && data.sessionToken ? data.sessionToken : fallback.sessionToken,
+                                hostDeviceId: typeof data.hostDeviceId === 'string' ? data.hostDeviceId : '',
                                 prevailingWindIdx: typeof data.prevailingWindIdx === 'number' ? data.prevailingWindIdx : 0,
                                 handNumber: typeof data.handNumber === 'number' ? data.handNumber : 1,
-                                players: Array.isArray(data.players) && data.players.length === 4 ? data.players : createDefaultTableData().players,
+                                players: Array.isArray(data.players) && data.players.length === 4 ? data.players : fallback.players,
                                 history: Array.isArray(data.history) ? data.history : []
                             };
                         }
                     });
                     updateSyncStatus('online', 'Live Sync');
+                    handleDeepLinkIfNeeded();
                     renderAll();
                 }, (error) => {
                     console.error('Sync listener error:', error);
@@ -559,6 +756,32 @@
             } catch (err) {
                 console.error('Cloud init error:', err);
                 updateSyncStatus('offline', 'Mode Offline');
+            }
+        }
+
+        let deepLinkHandled = false;
+        function handleDeepLinkIfNeeded() {
+            if (deepLinkHandled) return;
+            deepLinkHandled = true;
+
+            const params = new URLSearchParams(window.location.search);
+            const tableParam = parseInt(params.get('table'), 10);
+            const tokenParam = (params.get('token') || '').trim().toUpperCase();
+
+            if (tableParam >= 1 && tableParam <= 8) {
+                const table = tablesData[tableParam];
+                if (tokenParam && table.sessionActive && tokenParam === table.sessionToken) {
+                    saveLocalTableToken(tableParam, tokenParam);
+                    activeTableId = tableParam;
+                    currentView = 'counter';
+                    showToast(`Masuk ke Meja ${tableParam} dengan Token Sesi`);
+                } else if (table.sessionActive) {
+                    activeTableId = tableParam;
+                    currentView = 'counter';
+                    showToast(`Masuk ke Meja ${tableParam} (Spectator Mode)`);
+                } else {
+                    selectLobbyTable(tableParam);
+                }
             }
         }
 
@@ -583,47 +806,274 @@
             return tablesData[activeTableId];
         }
 
+        // =====================================================================
+        // RENDER UTAMA (PERPINDAHAN HALAMAN LOBBY VS POINT COUNTER)
+        // =====================================================================
         function renderAll() {
-            renderTableTabs();
-            renderHeaderInfo();
-            renderPlayersGrid();
-            renderHistoryTable();
+            const lobbyView = document.getElementById('lobbyView');
+            const counterView = document.getElementById('counterView');
+            const btnBackToLobby = document.getElementById('btnBackToLobby');
+            const btnShareHeader = document.getElementById('btnShareHeader');
+            const btnEndSessionHeader = document.getElementById('btnEndSessionHeader');
+
+            if (currentView === 'lobby') {
+                if (lobbyView) lobbyView.classList.remove('hidden');
+                if (counterView) counterView.classList.add('hidden');
+                if (btnBackToLobby) btnBackToLobby.classList.add('hidden');
+                if (btnShareHeader) btnShareHeader.classList.add('hidden');
+                if (btnEndSessionHeader) btnEndSessionHeader.classList.add('hidden');
+                renderLobbyTables();
+            } else {
+                if (lobbyView) lobbyView.classList.add('hidden');
+                if (counterView) counterView.classList.remove('hidden');
+                if (btnBackToLobby) btnBackToLobby.classList.remove('hidden');
+                if (btnShareHeader) btnShareHeader.classList.remove('hidden');
+
+                if (btnEndSessionHeader) {
+                    if (isCurrentHost()) {
+                        btnEndSessionHeader.classList.remove('hidden');
+                    } else {
+                        btnEndSessionHeader.classList.add('hidden');
+                    }
+                }
+
+                renderSessionControlBar();
+                renderHeaderInfo();
+                renderPlayersGrid();
+                renderHistoryTable();
+            }
         }
 
-        // Render Tab Meja 1 - 8
-        function renderTableTabs() {
-            const container = document.getElementById('tableTabsContainer');
-            container.innerHTML = '';
+        // =====================================================================
+        // HALAMAN 1: RENDER LOBBY PILIH MEJA (MEJA 1 - 8) & MODAL JOIN
+        // =====================================================================
+        function renderLobbyTables() {
+            const grid = document.getElementById('lobbyTablesGrid');
+            if (!grid) return;
+            grid.innerHTML = '';
 
             for (let i = 1; i <= 8; i++) {
-                const isActive = i === activeTableId;
-                const tData = tablesData[i];
-                const hasActivity = tData.history.length > 0 || tData.players.some(p => p.score !== 0);
+                const table = tablesData[i];
+                const isActive = Boolean(table.sessionActive);
+                const role = getTableAccessRole(i);
+                const pWind = WINDS[table.prevailingWindIdx];
 
-                const btn = document.createElement('button');
-                btn.onclick = () => switchTable(i);
-                btn.className = `relative py-2 px-2 rounded-xl font-bold text-xs sm:text-sm transition flex items-center justify-center gap-1.5 border ${
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.onclick = () => selectLobbyTable(i);
+                card.className = `text-left rounded-2xl p-4 border-2 transition transform hover:-translate-y-0.5 shadow-lg flex flex-col justify-between gap-3 ${
                     isActive
-                        ? 'bg-bronzeGold text-emeraldDark border-white shadow-md scale-[1.02]'
-                        : 'bg-emeraldMain/70 hover:bg-emeraldLight text-slate-200 border-bronzeGold/30'
+                        ? 'bg-emeraldMain border-pinRed/70 hover:border-bronzeGold'
+                        : 'bg-emeraldMain/75 border-bronzeGold/40 hover:border-emerald-400'
                 }`;
 
-                btn.innerHTML = `
-                    <span>Meja ${i}</span>
-                    ${hasActivity ? `<span class="w-2 h-2 rounded-full ${isActive ? 'bg-pinRed' : 'bg-bronzeLight'}"></span>` : ''}
-                `;
-                container.appendChild(btn);
-            }
+                const statusBadge = isActive
+                    ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-pinRed text-white flex items-center gap-1.5 shadow">
+                           <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span> Sedang Main
+                       </span>`
+                    : `<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/50 flex items-center gap-1.5">
+                           <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Kosong
+                       </span>`;
 
-            document.getElementById('activeTableIndicator').textContent = `Aktif: Meja ${activeTableId}`;
-            document.getElementById('playersSectionTableTitle').textContent = `Meja ${activeTableId}`;
-            document.getElementById('historyTableLabel').textContent = `Meja ${activeTableId}`;
+                const roleTag = role === 'host'
+                    ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-bronzeGold text-emeraldDark">Sesi Anda (Host)</span>`
+                    : role === 'editor'
+                        ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-400 text-emeraldDark">Token Terbuka</span>`
+                        : '';
+
+                const playersSummary = isActive
+                    ? `<div class="space-y-1 text-xs bg-emeraldDark/70 p-2.5 rounded-xl border border-bronzeGold/25">
+                           <div class="flex items-center justify-between text-[11px] text-bronzeLight mb-1">
+                               <span>${pWind.name} ${table.handNumber}</span>
+                               <span>${table.history.length} Catatan</span>
+                           </div>
+                           ${table.players.map(p => `
+                               <div class="flex items-center justify-between text-slate-200">
+                                   <span class="truncate mr-2">${escapeHtml(p.name)}</span>
+                                   <span class="font-bold ${p.score > 0 ? 'text-emerald-300' : (p.score < 0 ? 'text-pinRed' : 'text-slate-400')}">
+                                       ${p.score > 0 ? '+' + p.score : p.score}
+                                   </span>
+                               </div>
+                           `).join('')}
+                       </div>`
+                    : `<div class="text-xs text-slate-300 bg-emeraldDark/50 p-3 rounded-xl border border-bronzeGold/20">
+                           Belum ada sesi aktif. Klik untuk menjadi <strong>Host</strong> & mulai permainan.
+                       </div>`;
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <span class="font-serifLogo font-extrabold text-lg text-white">MEJA ${i}</span>
+                            <div class="mt-0.5">${roleTag}</div>
+                        </div>
+                        ${statusBadge}
+                    </div>
+                    ${playersSummary}
+                    <div class="pt-1 flex items-center justify-between text-xs font-bold ${isActive ? 'text-bronzeLight' : 'text-emerald-300'}">
+                        <span>${isActive ? 'Masuk / Pantau Meja' : 'Mulai Sebagai Host'}</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </div>
+                `;
+                grid.appendChild(card);
+            }
         }
 
-        function switchTable(tableNum) {
-            activeTableId = tableNum;
+        function selectLobbyTable(tableNum) {
+            const table = tablesData[tableNum];
+            if (!table) return;
+
+            if (!table.sessionActive) {
+                const newToken = generateSessionToken(tableNum);
+                table.sessionActive = true;
+                table.sessionToken = newToken;
+                table.hostDeviceId = getDeviceId();
+                table.prevailingWindIdx = 0;
+                table.handNumber = 1;
+                table.history = [];
+                table.players.forEach((p, idx) => {
+                    p.score = 0;
+                    p.windIdx = idx;
+                });
+
+                saveLocalTableToken(tableNum, newToken);
+                activeTableId = tableNum;
+                currentView = 'counter';
+                renderAll();
+                saveTableState(tableNum);
+                showToast(`Anda menjadi Host Meja ${tableNum}! Token: ${newToken}`);
+                return;
+            }
+
+            const role = getTableAccessRole(tableNum);
+            if (role === 'host' || role === 'editor') {
+                activeTableId = tableNum;
+                currentView = 'counter';
+                renderAll();
+                return;
+            }
+
+            openJoinModal(tableNum);
+        }
+
+        function openJoinModal(tableNum) {
+            pendingJoinTableId = tableNum;
+            document.getElementById('joinModalTableNum').textContent = tableNum;
+            document.getElementById('joinModalTableNumBody').textContent = tableNum;
+            document.getElementById('joinTokenInput').value = '';
+            document.getElementById('joinTokenError').classList.add('hidden');
+            document.getElementById('joinTableModal').classList.remove('hidden');
+        }
+
+        function enterAsSpectator() {
+            if (!pendingJoinTableId) return;
+            activeTableId = pendingJoinTableId;
+            closeModal('joinTableModal');
+            currentView = 'counter';
             renderAll();
-            showToast(`Beralih ke Meja ${tableNum}`);
+            showToast(`Masuk ke Meja ${activeTableId} (Spectator Mode)`);
+        }
+
+        function submitJoinToken() {
+            if (!pendingJoinTableId) return;
+            const table = tablesData[pendingJoinTableId];
+            const inputVal = (document.getElementById('joinTokenInput').value || '').trim().toUpperCase();
+            const errEl = document.getElementById('joinTokenError');
+
+            if (inputVal && inputVal === table.sessionToken) {
+                saveLocalTableToken(pendingJoinTableId, inputVal);
+                activeTableId = pendingJoinTableId;
+                errEl.classList.add('hidden');
+                closeModal('joinTableModal');
+                currentView = 'counter';
+                renderAll();
+                showToast(`Token valid! Hak input skor Meja ${activeTableId} aktif.`);
+            } else {
+                errEl.classList.remove('hidden');
+            }
+        }
+
+        function backToLobby() {
+            currentView = 'lobby';
+            const cleanUrl = window.location.pathname;
+            window.history.replaceState({}, '', cleanUrl);
+            renderAll();
+        }
+
+        function copySessionTokenCode() {
+            const table = getCurrentTable();
+            copyTextSafe(table.sessionToken, `Kode token ${table.sessionToken} disalin!`);
+        }
+
+        function copySessionInviteLink() {
+            const table = getCurrentTable();
+            const url = `${window.location.origin}${window.location.pathname}?table=${activeTableId}&token=${encodeURIComponent(table.sessionToken)}`;
+            copyTextSafe(url, `Link undangan Meja ${activeTableId} disalin!`);
+        }
+
+        function copyTextSafe(text, successMsg) {
+            const tempInput = document.createElement('textarea');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg);
+            } catch (err) {
+                showToast('Gagal menyalin ke clipboard');
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        function renderSessionControlBar() {
+            const table = getCurrentTable();
+            const role = getTableAccessRole(activeTableId);
+            const editable = canEditCurrentTable();
+
+            document.getElementById('counterTableBadge').textContent = `MEJA ${activeTableId}`;
+            document.getElementById('playersSectionTableTitle').textContent = `Meja ${activeTableId}`;
+            document.getElementById('historyTableLabel').textContent = `Meja ${activeTableId}`;
+
+            const roleBadge = document.getElementById('roleBadge');
+            const tokenInfoBox = document.getElementById('tokenInfoBox');
+            const btnCopyCode = document.getElementById('btnCopyTokenCode');
+            const btnCopyLink = document.getElementById('btnCopyTokenLink');
+            const btnUnlock = document.getElementById('btnUnlockFromSpectator');
+            const specBanner = document.getElementById('spectatorNoticeBanner');
+            const actionGroup = document.getElementById('actionButtonsGroup');
+            const btnRotate = document.getElementById('btnRotateWinds');
+            const editHint = document.getElementById('editNameHint');
+
+            if (role === 'host') {
+                roleBadge.className = 'px-3 py-1.5 rounded-xl text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5 border bg-bronzeGold/20 text-bronzeLight border-bronzeGold';
+                roleBadge.innerHTML = `<i class="fa-solid fa-crown"></i> Host Meja`;
+            } else if (role === 'editor') {
+                roleBadge.className = 'px-3 py-1.5 rounded-xl text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5 border bg-emerald-500/20 text-emerald-300 border-emerald-400';
+                roleBadge.innerHTML = `<i class="fa-solid fa-key"></i> Pemain (Token Aktif)`;
+            } else {
+                roleBadge.className = 'px-3 py-1.5 rounded-xl text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5 border bg-amber-500/20 text-amber-300 border-amber-400';
+                roleBadge.innerHTML = `<i class="fa-solid fa-eye"></i> Spectator Mode`;
+            }
+
+            if (editable) {
+                document.getElementById('displaySessionToken').textContent = table.sessionToken;
+                tokenInfoBox.classList.remove('hidden');
+                btnCopyCode.classList.remove('hidden');
+                btnCopyLink.classList.remove('hidden');
+                btnUnlock.classList.add('hidden');
+                specBanner.classList.add('hidden');
+                actionGroup.classList.remove('hidden');
+                btnRotate.classList.remove('hidden');
+                if (editHint) editHint.classList.remove('hidden');
+            } else {
+                tokenInfoBox.classList.add('hidden');
+                btnCopyCode.classList.add('hidden');
+                btnCopyLink.classList.add('hidden');
+                btnUnlock.classList.remove('hidden');
+                specBanner.classList.remove('hidden');
+                actionGroup.classList.add('hidden');
+                btnRotate.classList.add('hidden');
+                if (editHint) editHint.classList.add('hidden');
+            }
         }
 
         function renderHeaderInfo() {
@@ -631,55 +1081,6 @@
             const pWind = WINDS[table.prevailingWindIdx];
             document.getElementById('prevailingWindBadge').textContent = pWind.kanji;
             document.getElementById('roundDisplay').textContent = `${pWind.name} ${table.handNumber} (${pWind.label})`;
-        }
-
-        // Render 4 Kartu Pemain
-        function renderPlayersGrid() {
-            const table = getCurrentTable();
-            const grid = document.getElementById('playersGrid');
-            grid.innerHTML = '';
-
-            const maxScore = Math.max(...table.players.map(p => p.score));
-
-            table.players.forEach((player, idx) => {
-                const wind = WINDS[player.windIdx];
-                const isDealer = player.windIdx === 0;
-                const isLeader = player.score === maxScore && maxScore > 0;
-                const scoreColor = player.score > 0 ? 'text-emerald-300' : (player.score < 0 ? 'text-pinRed' : 'text-white');
-                const formattedScore = player.score > 0 ? `+${player.score}` : `${player.score}`;
-
-                const card = document.createElement('div');
-                card.className = `relative bg-emeraldMain border-2 ${isDealer ? 'border-pinRed shadow-lg shadow-pinRed/15' : 'border-bronzeGold/45'} rounded-2xl p-4 transition hover:border-bronzeGold flex flex-col justify-between`;
-
-                card.innerHTML = `
-                    <div class="flex items-start justify-between gap-2 mb-3">
-                        <div class="flex items-center gap-2">
-                            <button onclick="cycleSinglePlayerWind(${idx})" title="Klik untuk ubah angin pemain" class="w-10 h-10 rounded-xl border ${wind.color} font-serifLogo font-bold text-lg flex items-center justify-center shadow-sm hover:scale-105 transition">
-                                ${wind.kanji}
-                            </button>
-                            <div>
-                                <span class="text-[11px] font-bold uppercase tracking-wider text-bronzeLight block">${wind.name} (${wind.label})</span>
-                                ${isDealer ? '<span class="inline-block mt-0.5 px-2 py-0.5 text-[10px] font-extrabold uppercase bg-pinRed text-white rounded-md">Dealer / Bandar</span>' : '<span class="inline-block mt-0.5 text-[10px] text-slate-400">Pemain</span>'}
-                            </div>
-                        </div>
-                        ${isLeader ? '<span class="px-2 py-1 rounded-lg bg-bronzeGold/20 border border-bronzeGold text-bronzeLight text-xs font-bold" title="Peringkat 1"><i class="fa-solid fa-crown"></i></span>' : ''}
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="text-[10px] uppercase tracking-wider text-bronzeLight/75 block mb-1">Nama Pemain</label>
-                        <div class="relative">
-                            <input type="text" value="${escapeHtml(player.name)}" onchange="updatePlayerName(${idx}, this.value)" class="w-full bg-emeraldDark/90 border border-bronzeGold/40 focus:border-bronzeGold rounded-xl px-3 py-2 text-sm font-bold text-white focus:outline-none transition">
-                            <i class="fa-solid fa-pen text-[10px] text-bronzeLight/50 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                        </div>
-                    </div>
-
-                    <div class="bg-emeraldDark rounded-xl px-3.5 py-2.5 border border-bronzeGold/30 flex items-center justify-between">
-                        <span class="text-xs text-bronzeLight font-medium">Total Poin</span>
-                        <span class="text-2xl font-extrabold tracking-tight ${scoreColor}">${formattedScore}</span>
-                    </div>
-                `;
-                grid.appendChild(card);
-            });
 
             table.players.forEach((p, idx) => {
                 const th = document.getElementById(`thPlayer${idx}`);
@@ -687,14 +1088,68 @@
             });
         }
 
+        function renderPlayersGrid() {
+            const table = getCurrentTable();
+            const editable = canEditCurrentTable();
+            const grid = document.getElementById('playersGrid');
+            if (!grid) return;
+            grid.innerHTML = '';
+
+            const maxScore = Math.max(...table.players.map(p => p.score));
+
+            table.players.forEach((player, idx) => {
+                const wind = WINDS[player.windIdx];
+                const isEast = player.windIdx === 0;
+                const isLeader = player.score > 0 && player.score === maxScore;
+                const scoreColor = player.score > 0 ? 'text-emerald-300' : (player.score < 0 ? 'text-pinRed' : 'text-white');
+                const scoreFormatted = player.score > 0 ? `+${player.score}` : `${player.score}`;
+
+                const card = document.createElement('div');
+                card.className = `relative rounded-2xl p-4 border-2 transition shadow-lg ${
+                    isEast
+                        ? 'bg-gradient-to-br from-emeraldMain to-emeraldDark border-pinRed shadow-pinRed/15'
+                        : 'bg-emeraldMain/90 border-bronzeGold/45'
+                }`;
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-2 mb-2.5">
+                        <button type="button" ${editable ? `onclick="cycleSinglePlayerWind(${idx})"` : 'disabled'} title="${editable ? 'Klik untuk ubah angin pemain' : 'Spectator Mode'}" class="px-2.5 py-1 rounded-lg border text-xs font-bold flex items-center gap-1.5 ${wind.color} ${editable ? 'hover:opacity-80 cursor-pointer' : 'cursor-default'}">
+                            <span class="font-serifLogo text-sm">${wind.kanji}</span>
+                            <span>${wind.name}</span>
+                        </button>
+                        <div class="flex items-center gap-1.5">
+                            ${isEast ? '<span class="px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider bg-pinRed text-white rounded-md shadow">Dealer</span>' : ''}
+                            ${isLeader ? '<span class="px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider bg-bronzeGold text-emeraldDark rounded-md shadow"><i class="fa-solid fa-crown mr-0.5"></i>Top</span>' : ''}
+                        </div>
+                    </div>
+
+                    <div class="mb-2">
+                        ${editable
+                            ? `<input type="text" value="${escapeHtml(player.name)}" onchange="updatePlayerName(${idx}, this.value)" maxlength="18" aria-label="Nama pemain ${idx + 1}" class="w-full bg-emeraldDark/70 hover:bg-emeraldDark focus:bg-emeraldDark border border-transparent focus:border-bronzeGold rounded-lg px-2.5 py-1.5 text-sm sm:text-base font-bold text-white focus:outline-none transition">`
+                            : `<div class="px-2.5 py-1.5 text-sm sm:text-base font-bold text-white truncate">${escapeHtml(player.name)}</div>`
+                        }
+                    </div>
+
+                    <div class="flex items-baseline justify-between pt-1 border-t border-bronzeGold/20">
+                        <span class="text-[11px] uppercase tracking-wider text-bronzeLight/80">Total Poin</span>
+                        <span class="text-2xl sm:text-3xl font-extrabold tracking-tight ${scoreColor}">${scoreFormatted}</span>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
         function updatePlayerName(idx, newName) {
-            const trimmed = newName.trim() || `Pemain ${idx + 1}`;
-            getCurrentTable().players[idx].name = trimmed;
-            renderHistoryTable();
+            if (!canEditCurrentTable()) return;
+            const table = getCurrentTable();
+            const cleaned = (newName || '').trim() || `Pemain ${idx + 1}`;
+            table.players[idx].name = cleaned;
+            renderHeaderInfo();
             saveTableState();
         }
 
         function cycleSinglePlayerWind(idx) {
+            if (!canEditCurrentTable()) return;
             const table = getCurrentTable();
             table.players[idx].windIdx = (table.players[idx].windIdx + 1) % 4;
             renderPlayersGrid();
@@ -702,22 +1157,20 @@
         }
 
         function rotateWinds(silent = false) {
+            if (!canEditCurrentTable()) return;
             const table = getCurrentTable();
             table.players.forEach(p => {
                 p.windIdx = (p.windIdx + 3) % 4;
             });
-
             table.handNumber += 1;
             if (table.handNumber > 4) {
                 table.handNumber = 1;
                 table.prevailingWindIdx = (table.prevailingWindIdx + 1) % 4;
             }
-
-            renderAll();
-            saveTableState();
             if (!silent) {
-                const pWind = WINDS[table.prevailingWindIdx];
-                showToast(`Angin diputar: ${pWind.name} Hand ${table.handNumber}`);
+                renderAll();
+                saveTableState();
+                showToast('Posisi angin & dealer diputar');
             }
         }
 
@@ -726,7 +1179,6 @@
             table.players.forEach(p => {
                 p.windIdx = (p.windIdx + 1) % 4;
             });
-
             table.handNumber -= 1;
             if (table.handNumber < 1) {
                 table.handNumber = 4;
@@ -734,92 +1186,50 @@
             }
         }
 
+        function closeModal(modalId) {
+            const el = document.getElementById(modalId);
+            if (el) el.classList.add('hidden');
+        }
+
         // =====================================================================
-        // LOGIKA MODAL INPUT SKOR RONDE (ZIMO / RON)
+        // MODAL 1: CATAT SKOR RONDE (ZIMO / RON)
         // =====================================================================
         function openScoreModal() {
-            const table = getCurrentTable();
+            if (!canEditCurrentTable()) {
+                showToast('Spectator Mode tidak dapat mencatat skor.');
+                return;
+            }
             modalState.winType = 'ZIMO';
             modalState.winnerIdx = 0;
             modalState.discarderIdx = 1;
             document.getElementById('basePointsInput').value = 2;
 
-            renderModalPlayerButtons();
             setWinType('ZIMO');
+            renderScoreModalPlayers();
+            updateScorePreview();
             document.getElementById('scoreModal').classList.remove('hidden');
-        }
-
-        function closeModal(id) {
-            document.getElementById(id).classList.add('hidden');
         }
 
         function setWinType(type) {
             modalState.winType = type;
             const btnZimo = document.getElementById('btnTypeZimo');
             const btnRon = document.getElementById('btnTypeRon');
-            const discarderSec = document.getElementById('discarderSection');
+            const discardSec = document.getElementById('discarderSection');
 
             if (type === 'ZIMO') {
                 btnZimo.className = 'py-2.5 px-3 rounded-xl font-bold text-sm border-2 bg-bronzeGold text-emeraldDark border-white shadow transition flex items-center justify-center gap-2';
-                btnRon.className = 'py-2.5 px-3 rounded-xl font-bold text-sm border-2 bg-emeraldDark text-slate-300 border-bronzeGold/30 hover:border-bronzeGold transition flex items-center justify-center gap-2';
-                discarderSec.classList.add('hidden');
+                btnRon.className = 'py-2.5 px-3 rounded-xl font-bold text-sm border-2 bg-emeraldDark text-slate-200 border-bronzeGold/30 hover:border-pinRed transition flex items-center justify-center gap-2';
+                discardSec.classList.add('hidden');
             } else {
                 btnRon.className = 'py-2.5 px-3 rounded-xl font-bold text-sm border-2 bg-pinRed text-white border-white shadow transition flex items-center justify-center gap-2';
-                btnZimo.className = 'py-2.5 px-3 rounded-xl font-bold text-sm border-2 bg-emeraldDark text-slate-300 border-bronzeGold/30 hover:border-bronzeGold transition flex items-center justify-center gap-2';
-                discarderSec.classList.remove('hidden');
+                btnZimo.className = 'py-2.5 px-3 rounded-xl font-bold text-sm border-2 bg-emeraldDark text-slate-200 border-bronzeGold/30 hover:border-bronzeGold transition flex items-center justify-center gap-2';
+                discardSec.classList.remove('hidden');
                 if (modalState.discarderIdx === modalState.winnerIdx) {
                     modalState.discarderIdx = (modalState.winnerIdx + 1) % 4;
                 }
             }
-            renderModalPlayerButtons();
+            renderScoreModalPlayers();
             updateScorePreview();
-        }
-
-        function renderModalPlayerButtons() {
-            const table = getCurrentTable();
-            const winnerGrid = document.getElementById('winnerSelectGrid');
-            const discarderGrid = document.getElementById('discarderSelectGrid');
-            winnerGrid.innerHTML = '';
-            discarderGrid.innerHTML = '';
-
-            table.players.forEach((p, idx) => {
-                const wind = WINDS[p.windIdx];
-                const isWinner = modalState.winnerIdx === idx;
-                const wBtn = document.createElement('button');
-                wBtn.type = 'button';
-                wBtn.onclick = () => {
-                    modalState.winnerIdx = idx;
-                    if (modalState.discarderIdx === idx) {
-                        modalState.discarderIdx = (idx + 1) % 4;
-                    }
-                    renderModalPlayerButtons();
-                    updateScorePreview();
-                };
-                wBtn.className = `p-2.5 rounded-xl text-left border transition flex items-center justify-between ${
-                    isWinner ? 'bg-bronzeGold text-emeraldDark border-white font-bold shadow' : 'bg-emeraldDark text-slate-200 border-bronzeGold/30 hover:border-bronzeGold'
-                }`;
-                wBtn.innerHTML = `<span class="truncate text-xs sm:text-sm">${escapeHtml(p.name)}</span><span class="text-xs font-serifLogo ml-1">${wind.kanji}</span>`;
-                winnerGrid.appendChild(wBtn);
-
-                const isDiscarder = modalState.discarderIdx === idx;
-                const dBtn = document.createElement('button');
-                dBtn.type = 'button';
-                dBtn.disabled = isWinner;
-                dBtn.onclick = () => {
-                    modalState.discarderIdx = idx;
-                    renderModalPlayerButtons();
-                    updateScorePreview();
-                };
-                dBtn.className = `p-2.5 rounded-xl text-left border transition flex items-center justify-between ${
-                    isWinner
-                        ? 'opacity-35 cursor-not-allowed bg-emeraldDark border-transparent text-slate-500'
-                        : isDiscarder
-                            ? 'bg-pinRed text-white border-white font-bold shadow'
-                            : 'bg-emeraldDark text-slate-200 border-bronzeGold/30 hover:border-pinRed'
-                }`;
-                dBtn.innerHTML = `<span class="truncate text-xs sm:text-sm">${escapeHtml(p.name)}</span><span class="text-xs font-serifLogo ml-1">${wind.kanji}</span>`;
-                discarderGrid.appendChild(dBtn);
-            });
         }
 
         function setQuickPoints(val) {
@@ -835,29 +1245,64 @@
             updateScorePreview();
         }
 
+        function renderScoreModalPlayers() {
+            const table = getCurrentTable();
+            const winnerGrid = document.getElementById('winnerSelectGrid');
+            const discarderGrid = document.getElementById('discarderSelectGrid');
+            winnerGrid.innerHTML = '';
+            discarderGrid.innerHTML = '';
+
+            table.players.forEach((p, idx) => {
+                const wind = WINDS[p.windIdx];
+                const isWinner = modalState.winnerIdx === idx;
+
+                const wBtn = document.createElement('button');
+                wBtn.type = 'button';
+                wBtn.onclick = () => {
+                    modalState.winnerIdx = idx;
+                    if (modalState.discarderIdx === idx) {
+                        modalState.discarderIdx = (idx + 1) % 4;
+                    }
+                    renderScoreModalPlayers();
+                    updateScorePreview();
+                };
+                wBtn.className = `p-2.5 rounded-xl text-left border transition flex items-center justify-between ${
+                    isWinner
+                        ? 'bg-bronzeGold text-emeraldDark border-white font-bold shadow'
+                        : 'bg-emeraldDark text-slate-200 border-bronzeGold/30 hover:border-bronzeGold'
+                }`;
+                wBtn.innerHTML = `<span class="truncate text-xs sm:text-sm">${escapeHtml(p.name)}</span><span class="text-xs font-serifLogo ml-1">${wind.kanji}</span>`;
+                winnerGrid.appendChild(wBtn);
+
+                if (!isWinner) {
+                    const isDiscarder = modalState.discarderIdx === idx;
+                    const dBtn = document.createElement('button');
+                    dBtn.type = 'button';
+                    dBtn.onclick = () => {
+                        modalState.discarderIdx = idx;
+                        renderScoreModalPlayers();
+                        updateScorePreview();
+                    };
+                    dBtn.className = `p-2.5 rounded-xl text-left border transition flex items-center justify-between ${
+                        isDiscarder
+                            ? 'bg-pinRed text-white border-white font-bold shadow'
+                            : 'bg-emeraldDark text-slate-200 border-bronzeGold/30 hover:border-pinRed'
+                    }`;
+                    dBtn.innerHTML = `<span class="truncate text-xs sm:text-sm">${escapeHtml(p.name)}</span><span class="text-xs font-serifLogo ml-1">${wind.kanji}</span>`;
+                    discarderGrid.appendChild(dBtn);
+                }
+            });
+        }
+
         function calculateRoundDeltas() {
             const base = Math.max(1, parseInt(document.getElementById('basePointsInput').value, 10) || 1);
             const deltas = [0, 0, 0, 0];
-
-            const winnerIdx = modalState.winnerIdx;
+            const wIdx = modalState.winnerIdx;
 
             if (modalState.winType === 'ZIMO') {
-                // ZIMO: pemenang dikali 8, pemain lain 0
-                for (let i = 0; i < 4; i++) {
-                    deltas[i] = (i === winnerIdx) ? (base * 8) : 0;
-                }
+                deltas[wIdx] = base * 8;
             } else {
-                // RON: pemenang dikali 6, yang buang 0, pemain lain dikali 1
-                const discarderIdx = modalState.discarderIdx;
-                for (let i = 0; i < 4; i++) {
-                    if (i === winnerIdx) {
-                        deltas[i] = base * 6;
-                    } else if (i === discarderIdx) {
-                        deltas[i] = 0;
-                    } else {
-                        deltas[i] = base * 1;
-                    }
-                }
+                deltas[wIdx] = base * 6;
             }
             return deltas;
         }
@@ -882,23 +1327,27 @@
         }
 
         function submitRoundScore() {
+            if (!canEditCurrentTable()) return;
             const table = getCurrentTable();
             const deltas = calculateRoundDeltas();
             const pWind = WINDS[table.prevailingWindIdx];
             const roundLabel = `${pWind.name} ${table.handNumber}`;
+            const winner = table.players[modalState.winnerIdx];
+            const winnerWasNonEast = winner.windIdx !== 0;
 
             table.players.forEach((p, idx) => {
                 p.score += deltas[idx];
             });
 
-            const winnerName = table.players[modalState.winnerIdx].name;
             const desc = modalState.winType === 'ZIMO'
-                ? `${winnerName} menang Zimo`
-                : `${winnerName} Ron dari ${table.players[modalState.discarderIdx].name}`;
+                ? `${winner.name} menang Zimo`
+                : `${winner.name} menang Ron dari ${table.players[modalState.discarderIdx].name}`;
 
             const autoRotate = document.getElementById('autoRotateCheck').checked;
-            const winnerIsDealer = table.players[modalState.winnerIdx].windIdx === 0;
-            const didRotateWind = autoRotate && !winnerIsDealer;
+            const shouldRotate = autoRotate && winnerWasNonEast;
+            if (shouldRotate) {
+                rotateWinds(true);
+            }
 
             table.history.unshift({
                 id: Date.now(),
@@ -906,32 +1355,44 @@
                 type: modalState.winType,
                 desc: desc,
                 deltas: deltas,
-                didRotateWind: didRotateWind
+                didRotateWind: shouldRotate
             });
 
             closeModal('scoreModal');
-
-            if (didRotateWind) {
-                rotateWinds(true);
-                showToast(`Skor disimpan & angin otomatis bergeser!`);
-            } else {
-                renderAll();
-                saveTableState();
-                showToast(`Skor ronde berhasil dicatat di Meja ${activeTableId}`);
-            }
+            renderAll();
+            saveTableState();
+            showToast(`Skor ${modalState.winType} dicatat di Meja ${activeTableId}`);
         }
 
         // =====================================================================
-        // LOGIKA PEMBAYARAN INSTAN KONG
+        // LOGIKA PEMBAYARAN INSTAN KONG (3 OPSI + INPUT POIN DASAR)
         // =====================================================================
         function openKongModal() {
+            if (!canEditCurrentTable()) {
+                showToast('Spectator Mode tidak dapat mencatat Kong.');
+                return;
+            }
             kongState.kongPlayerIdx = 0;
-            kongState.kongType = 'KONG';
+            kongState.kongType = 'AN_KONG';
             kongState.discarderIdx = 1;
+            document.getElementById('kongBasePointsInput').value = 1;
 
             renderKongPlayerButtons();
-            setKongType('KONG');
+            setKongType('AN_KONG');
             document.getElementById('kongModal').classList.remove('hidden');
+        }
+
+        function setQuickKongPoints(val) {
+            document.getElementById('kongBasePointsInput').value = val;
+            updateKongPreview();
+        }
+
+        function adjustKongBasePoints(delta) {
+            const input = document.getElementById('kongBasePointsInput');
+            const currentVal = parseInt(input.value, 10) || 1;
+            const newVal = Math.max(1, currentVal + delta);
+            input.value = newVal;
+            updateKongPreview();
         }
 
         function setKongType(type) {
@@ -1009,18 +1470,34 @@
         }
 
         function calculateKongDeltas() {
-            const rule = KONG_RULES[kongState.kongType];
+            const base = Math.max(1, parseInt(document.getElementById('kongBasePointsInput').value, 10) || 1);
             const deltas = [0, 0, 0, 0];
             const winnerIdx = kongState.kongPlayerIdx;
-            let totalGain = 0;
 
-            for (let i = 0; i < 4; i++) {
-                if (i === winnerIdx) continue;
-                const pay = (rule.isDiscard && i === kongState.discarderIdx) ? rule.discarderPay : rule.otherPay;
-                deltas[i] = -pay;
-                totalGain += pay;
+            if (kongState.kongType === 'AN_KONG') {
+                // An Kong: pemain yang deklarasi kong dikali 8 poinnya
+                for (let i = 0; i < 4; i++) {
+                    deltas[i] = (i === winnerIdx) ? (base * 8) : 0;
+                }
+            } else if (kongState.kongType === 'KONG_BUANGAN') {
+                // Kong Buangan: deklarasi kong dikali 6, yang buang 0, pemain lain dikali 1
+                const discarderIdx = kongState.discarderIdx;
+                for (let i = 0; i < 4; i++) {
+                    if (i === winnerIdx) {
+                        deltas[i] = base * 6;
+                    } else if (i === discarderIdx) {
+                        deltas[i] = 0;
+                    } else {
+                        deltas[i] = base * 1;
+                    }
+                }
+            } else if (kongState.kongType === 'KONG_TAMBAHAN') {
+                // Kong Tambahan: pemain yang deklarasi kong poinnya dikali 4
+                for (let i = 0; i < 4; i++) {
+                    deltas[i] = (i === winnerIdx) ? (base * 4) : 0;
+                }
             }
-            deltas[winnerIdx] = totalGain;
+
             return deltas;
         }
 
@@ -1044,6 +1521,7 @@
         }
 
         function submitKongPayment() {
+            if (!canEditCurrentTable()) return;
             const table = getCurrentTable();
             const rule = KONG_RULES[kongState.kongType];
             const deltas = calculateKongDeltas();
@@ -1078,6 +1556,7 @@
         // HAPUS SKOR TERAKHIR & RENDER RIWAYAT
         // =====================================================================
         function deleteLastScoreEntry() {
+            if (!canEditCurrentTable()) return;
             const table = getCurrentTable();
             if (table.history.length === 0) return;
 
@@ -1097,13 +1576,14 @@
 
         function renderHistoryTable() {
             const table = getCurrentTable();
+            const editable = canEditCurrentTable();
             const tbody = document.getElementById('historyTableBody');
             const badge = document.getElementById('totalRoundsBadge');
             const deleteBtn = document.getElementById('deleteLastScoreBtn');
 
             badge.textContent = `${table.history.length} Catatan`;
 
-            if (table.history.length > 0) {
+            if (editable && table.history.length > 0) {
                 deleteBtn.classList.remove('hidden');
             } else {
                 deleteBtn.classList.add('hidden');
@@ -1114,7 +1594,7 @@
                     <tr>
                         <td colspan="8" class="py-8 px-4 text-center text-bronzeLight/70 text-xs sm:text-sm">
                             <i class="fa-solid fa-dice text-2xl mb-2 block text-bronzeGold/50"></i>
-                            Belum ada catatan skor di Meja ${activeTableId}. Klik <strong>Catat Skor Ronde</strong> atau <strong>Pembayaran Instan Kong</strong> untuk memulai.
+                            Belum ada catatan skor di Meja ${activeTableId}. ${editable ? 'Klik <strong>Catat Skor Ronde</strong> atau <strong>Pembayaran Instan Kong</strong> untuk memulai.' : 'Menunggu Host/Pemain mencatat skor.'}
                         </td>
                     </tr>
                 `;
@@ -1125,7 +1605,6 @@
             table.history.forEach((entry, idx) => {
                 const entryNumber = table.history.length - idx;
                 const isLatest = idx === 0;
-                const isKong = entry.type.includes('KONG');
                 const typeBadgeClass = entry.type === 'ZIMO'
                     ? 'bg-bronzeGold/20 text-bronzeLight border-bronzeGold/50'
                     : entry.type === 'RON'
@@ -1151,7 +1630,7 @@
                     <td class="py-3 px-3 sm:px-4 text-slate-200">${escapeHtml(entry.desc)}</td>
                     ${deltasHtml}
                     <td class="py-3 px-3 text-center">
-                        ${isLatest ? `
+                        ${(editable && isLatest) ? `
                             <button onclick="deleteLastScoreEntry()" title="Hapus skor terakhir" class="w-7 h-7 rounded-lg bg-pinRed/20 hover:bg-pinRed text-pinRed hover:text-white transition inline-flex items-center justify-center">
                                 <i class="fa-solid fa-trash-can text-xs"></i>
                             </button>
@@ -1163,15 +1642,25 @@
         }
 
         // =====================================================================
-        // RESET MEJA & SALIN KLASEMEN (WHATSAPP)
+        // END SESSION (KHUSUS HOST) & SALIN KLASEMEN (WHATSAPP)
         // =====================================================================
-        function openResetConfirmModal() {
-            document.getElementById('resetModalTableNum').textContent = activeTableId;
-            document.getElementById('resetConfirmModal').classList.remove('hidden');
+        function openEndSessionModal() {
+            if (!isCurrentHost()) {
+                showToast('Hanya Host yang dapat mengakhiri sesi.');
+                return;
+            }
+            document.getElementById('endSessionModalTableNum').textContent = activeTableId;
+            document.getElementById('endSessionModal').classList.remove('hidden');
         }
 
-        function confirmResetTable() {
+        function confirmEndSession() {
+            if (!isCurrentHost()) return;
             const table = getCurrentTable();
+            const newToken = generateSessionToken(activeTableId);
+
+            table.sessionActive = false;
+            table.sessionToken = newToken;
+            table.hostDeviceId = '';
             table.prevailingWindIdx = 0;
             table.handNumber = 1;
             table.history = [];
@@ -1180,10 +1669,12 @@
                 p.windIdx = idx;
             });
 
-            closeModal('resetConfirmModal');
+            saveLocalTableToken(activeTableId, null);
+            closeModal('endSessionModal');
+            currentView = 'lobby';
             renderAll();
-            saveTableState();
-            showToast(`Skor Meja ${activeTableId} telah di-reset ke 0`);
+            saveTableState(activeTableId);
+            showToast(`Sesi Meja ${activeTableId} ditutup & di-reset!`);
         }
 
         function copySummaryToClipboard() {
@@ -1238,7 +1729,13 @@
         }
 
         // Expose fungsi ke global window agar atribut onclick di HTML dapat memanggilnya
-        window.switchTable = switchTable;
+        window.selectLobbyTable = selectLobbyTable;
+        window.enterAsSpectator = enterAsSpectator;
+        window.submitJoinToken = submitJoinToken;
+        window.openJoinModal = openJoinModal;
+        window.backToLobby = backToLobby;
+        window.copySessionTokenCode = copySessionTokenCode;
+        window.copySessionInviteLink = copySessionInviteLink;
         window.rotateWinds = rotateWinds;
         window.updatePlayerName = updatePlayerName;
         window.cycleSinglePlayerWind = cycleSinglePlayerWind;
@@ -1251,10 +1748,13 @@
         window.submitRoundScore = submitRoundScore;
         window.openKongModal = openKongModal;
         window.setKongType = setKongType;
+        window.setQuickKongPoints = setQuickKongPoints;
+        window.adjustKongBasePoints = adjustKongBasePoints;
+        window.updateKongPreview = updateKongPreview;
         window.submitKongPayment = submitKongPayment;
         window.deleteLastScoreEntry = deleteLastScoreEntry;
-        window.openResetConfirmModal = openResetConfirmModal;
-        window.confirmResetTable = confirmResetTable;
+        window.openEndSessionModal = openEndSessionModal;
+        window.confirmEndSession = confirmEndSession;
         window.copySummaryToClipboard = copySummaryToClipboard;
 
         window.addEventListener('DOMContentLoaded', () => {
@@ -1265,3 +1765,4 @@
     </script>
 </body>
 </html>
+```
