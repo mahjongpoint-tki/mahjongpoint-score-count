@@ -303,6 +303,53 @@
                         Token tidak cocok dengan sesi aktif di meja ini.
                     </p>
                 </div>
+
+                <!-- Opsi 3: Admin Force End Session -->
+                <div class="pt-1 border-t border-bronzeGold/25 flex items-center justify-between">
+                    <span class="text-[11px] text-slate-400">Sesi nyangkut atau tidak sah?</span>
+                    <button type="button" onclick="closeModal('joinTableModal'); openAdminForceEndModal(pendingJoinTableId)" class="text-xs font-bold text-pinRed hover:underline flex items-center gap-1">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        <span>Admin Force End Session</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL ADMIN FORCE END SESSION (PASSWORD ADMIN)                        -->
+    <!-- ===================================================================== -->
+    <div id="adminForceEndModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-emeraldMain border-2 border-pinRed rounded-2xl max-w-sm w-full shadow-2xl overflow-hidden">
+            <div class="px-5 py-4 bg-emeraldDark border-b border-pinRed/40 flex items-center justify-between">
+                <h3 class="font-bold text-base sm:text-lg text-white flex items-center gap-2">
+                    <i class="fa-solid fa-shield-halved text-pinRed"></i>
+                    <span>Admin Force End Meja <span id="adminForceTableNum">1</span></span>
+                </h3>
+                <button onclick="closeModal('adminForceEndModal')" class="w-8 h-8 rounded-lg bg-emeraldMain hover:bg-pinRed text-white flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-5 space-y-4">
+                <p class="text-xs text-slate-200 leading-relaxed">
+                    Masukkan <strong>Password Admin</strong> untuk menutup paksa sesi di <strong>Meja <span id="adminForceTableNumBody">1</span></strong>, mereset seluruh skor ke 0, dan menghanguskan token sesi aktif.
+                </p>
+
+                <div class="space-y-2">
+                    <label for="adminForcePasswordInput" class="block text-xs font-bold uppercase tracking-wider text-bronzeLight">
+                        Password Admin
+                    </label>
+                    <input type="password" id="adminForcePasswordInput" inputmode="numeric" placeholder="Masukkan password admin" onkeydown="if(event.key==='Enter') submitAdminForceEnd()" class="w-full px-3.5 py-2.5 rounded-xl bg-emeraldDark border border-bronzeGold/50 text-white font-mono font-bold tracking-widest text-sm focus:outline-none focus:border-pinRed">
+                    <p id="adminForcePasswordError" class="hidden text-xs text-pinRed font-semibold">
+                        Password Admin salah!
+                    </p>
+                </div>
+
+                <div class="flex gap-2.5 pt-1">
+                    <button type="button" onclick="closeModal('adminForceEndModal')" class="flex-1 py-2.5 rounded-xl bg-emeraldDark hover:bg-emeraldLight text-white text-xs sm:text-sm font-semibold transition">Batal</button>
+                    <button type="button" onclick="submitAdminForceEnd()" class="flex-1 py-2.5 rounded-xl bg-pinRed hover:bg-pinRedHover text-white text-xs sm:text-sm font-bold shadow transition">Force End</button>
+                </div>
             </div>
         </div>
     </div>
@@ -345,7 +392,7 @@
 
                 <!-- Pilih Pembuang Kartu (Khusus RON) -->
                 <div id="discarderSection" class="hidden">
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-pinRed mb-1.5">Pemain yang Membuang Kartu (Ron)</label>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-pinRed mb-1.5">Pemain yang Membuang Kartu (Kalah ×0)</label>
                     <div id="discarderSelectGrid" class="grid grid-cols-2 gap-2">
                         <!-- Diisi via JS -->
                     </div>
@@ -572,6 +619,8 @@
         let activeTableId = 1;
         let currentView = 'lobby'; // 'lobby' | 'counter'
         let pendingJoinTableId = null;
+        let pendingAdminForceTableId = null;
+        const ADMIN_MASTER_PIN = '258046';
         let tablesData = {};
         let db = null;
         let auth = null;
@@ -857,10 +906,9 @@
                 const role = getTableAccessRole(i);
                 const pWind = WINDS[table.prevailingWindIdx];
 
-                const card = document.createElement('button');
-                card.type = 'button';
+                const card = document.createElement('div');
                 card.onclick = () => selectLobbyTable(i);
-                card.className = `text-left rounded-2xl p-4 border-2 transition transform hover:-translate-y-0.5 shadow-lg flex flex-col justify-between gap-3 ${
+                card.className = `cursor-pointer text-left rounded-2xl p-4 border-2 transition transform hover:-translate-y-0.5 shadow-lg flex flex-col justify-between gap-3 ${
                     isActive
                         ? 'bg-emeraldMain border-pinRed/70 hover:border-bronzeGold'
                         : 'bg-emeraldMain/75 border-bronzeGold/40 hover:border-emerald-400'
@@ -899,6 +947,13 @@
                            Belum ada sesi aktif. Klik untuk menjadi <strong>Host</strong> & mulai permainan.
                        </div>`;
 
+                const adminForceBtnHtml = isActive
+                    ? `<button type="button" onclick="event.stopPropagation(); openAdminForceEndModal(${i})" class="w-full py-2 px-3 rounded-xl bg-pinRed/20 hover:bg-pinRed text-pinRed hover:text-white border border-pinRed/50 text-xs font-bold transition flex items-center justify-center gap-1.5">
+                           <i class="fa-solid fa-power-off"></i>
+                           <span>End Session (Admin)</span>
+                       </button>`
+                    : '';
+
                 card.innerHTML = `
                     <div class="flex items-center justify-between gap-2">
                         <div>
@@ -908,9 +963,12 @@
                         ${statusBadge}
                     </div>
                     ${playersSummary}
-                    <div class="pt-1 flex items-center justify-between text-xs font-bold ${isActive ? 'text-bronzeLight' : 'text-emerald-300'}">
-                        <span>${isActive ? 'Masuk / Pantau Meja' : 'Mulai Sebagai Host'}</span>
-                        <i class="fa-solid fa-arrow-right"></i>
+                    <div class="space-y-2 pt-1">
+                        <div class="flex items-center justify-between text-xs font-bold ${isActive ? 'text-bronzeLight' : 'text-emerald-300'}">
+                            <span>${isActive ? 'Masuk / Pantau Meja' : 'Mulai Sebagai Host'}</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </div>
+                        ${adminForceBtnHtml}
                     </div>
                 `;
                 grid.appendChild(card);
@@ -1301,7 +1359,17 @@
             if (modalState.winType === 'ZIMO') {
                 deltas[wIdx] = base * 8;
             } else {
-                deltas[wIdx] = base * 6;
+                // RON (Buangan Lawan): pemenang x6, yang kalah (buang kartu) x0, pemain lain x1
+                const dIdx = modalState.discarderIdx;
+                for (let i = 0; i < 4; i++) {
+                    if (i === wIdx) {
+                        deltas[i] = base * 6;
+                    } else if (i === dIdx) {
+                        deltas[i] = 0;
+                    } else {
+                        deltas[i] = base * 1;
+                    }
+                }
             }
             return deltas;
         }
@@ -1676,6 +1744,49 @@
             showToast(`Sesi Meja ${activeTableId} ditutup & di-reset!`);
         }
 
+        function openAdminForceEndModal(tableNum) {
+            pendingAdminForceTableId = tableNum;
+            document.getElementById('adminForceTableNum').textContent = tableNum;
+            document.getElementById('adminForceTableNumBody').textContent = tableNum;
+            document.getElementById('adminForcePasswordInput').value = '';
+            document.getElementById('adminForcePasswordError').classList.add('hidden');
+            document.getElementById('adminForceEndModal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('adminForcePasswordInput').focus(), 50);
+        }
+
+        function submitAdminForceEnd() {
+            if (!pendingAdminForceTableId) return;
+            const inputPin = (document.getElementById('adminForcePasswordInput').value || '').trim();
+            const errEl = document.getElementById('adminForcePasswordError');
+
+            if (inputPin !== ADMIN_MASTER_PIN) {
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            const targetTableNum = pendingAdminForceTableId;
+            const table = tablesData[targetTableNum];
+            const newToken = generateSessionToken(targetTableNum);
+
+            table.sessionActive = false;
+            table.sessionToken = newToken;
+            table.hostDeviceId = '';
+            table.prevailingWindIdx = 0;
+            table.handNumber = 1;
+            table.history = [];
+            table.players.forEach((p, idx) => {
+                p.score = 0;
+                p.windIdx = idx;
+            });
+
+            saveLocalTableToken(targetTableNum, null);
+            errEl.classList.add('hidden');
+            closeModal('adminForceEndModal');
+            renderAll();
+            saveTableState(targetTableNum);
+            showToast(`Admin Force End: Meja ${targetTableNum} ditutup & di-reset!`);
+        }
+
         function copySummaryToClipboard() {
             const table = getCurrentTable();
             const pWind = WINDS[table.prevailingWindIdx];
@@ -1754,6 +1865,8 @@
         window.deleteLastScoreEntry = deleteLastScoreEntry;
         window.openEndSessionModal = openEndSessionModal;
         window.confirmEndSession = confirmEndSession;
+        window.openAdminForceEndModal = openAdminForceEndModal;
+        window.submitAdminForceEnd = submitAdminForceEnd;
         window.copySummaryToClipboard = copySummaryToClipboard;
 
         window.addEventListener('DOMContentLoaded', () => {
@@ -1764,4 +1877,3 @@
     </script>
 </body>
 </html>
-```
